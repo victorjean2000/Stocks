@@ -47,6 +47,16 @@ def test_classify(symbol, name, exchange, sec, expected):
     assert classify(symbol, name, exchange, "", sec)[0] == expected
 
 
+@pytest.mark.parametrize("symbol,name,expected", [
+    ("GS", "Goldman Sachs Group Inc.", "common"),  # a corporation Alpaca tags ptp_with_exception
+    ("GBLI", "Global Indemnity Group, LLC Class A Common Stock", "partnership"),
+    ("GYRO", "Gyrodyne, LLC Common Stock", "partnership"),
+])
+def test_ptp_attribute_drops_only_non_corporations(symbol, name, expected):
+    attrs = "ptp_with_exception,has_options"
+    assert classify(symbol, name, "NYSE" if symbol == "GS" else "NASDAQ", attrs, OP)[0] == expected
+
+
 @pytest.mark.parametrize("text,ratio", [
     ("American Depositary Shares, each representing five common shares", 5),
     ("ADSs, each of which represents 1/10th of one ordinary share", 0.1),

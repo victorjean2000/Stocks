@@ -34,8 +34,9 @@ retried with backoff on 429/5xx/network errors.
    `partnership`, `trust_units`, `otc`, `not_tradable`, `when_issued`. Rules use the symbol suffix
    (`.PRx`, `.WS`, `.U`, `.RT`), the name (ETF/ETN/Fund/Warrant/Preferred/Notes/L.P./Units...), SEC
    data (SIC 6221 commodity pools, filers of N-CSR/N-PORT with no 10-K/10-Q) and Nasdaq fifth-letter
-   codes. Business development companies (file 10-K, no SIC) stay `common`. Every drop is listed in
-   `data/universe/dropped.csv` with its reason.
+   codes. Alpaca's PTP attributes mark a `partnership` only when the name is not a corporation's
+   (Goldman Sachs Group Inc. carries `ptp_with_exception`). Business development companies (file 10-K,
+   no SIC) stay `common`. Every drop is listed in `data/universe/dropped.csv` with its reason.
 2. **Prices** (`stockdata/prices.py`). Two passes per ticker: `adjustment=all` (open/high/low/close)
    and `adjustment=raw` (close, volume, VWAP, trades). Requests carry about 100 symbols and follow
    `next_page_token`. The split factor is `adjusted volume / raw volume`: Alpaca scales volume for

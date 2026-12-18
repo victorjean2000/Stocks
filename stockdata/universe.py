@@ -53,6 +53,9 @@ ADR_RE = re.compile(r"\bADRs?\b|\bADSs?\b|american deposit[ao]ry|depositary rece
 NASDAQ_SUFFIX = {"W": ("warrant", "nasdaq 5th letter W"), "R": ("right", "nasdaq 5th letter R"),
                  "U": ("unit", "nasdaq 5th letter U")}
 COMMON_WORDS = re.compile(r"common|ordinary|capital stock|class [a-z]\b|shares", _I)
+# A company name that says it is a corporation: Alpaca's PTP attributes are not enough to drop it (Goldman Sachs
+# Group Inc. carries ptp_with_exception); real partnerships are caught by name (NAME_RULES) or are LLCs.
+CORPORATION_RE = re.compile(r"\b(inc|incorporated|corp|corporation|company|plc|n\.?v|s\.?a|ag|se)\b\.?", _I)
 
 
 def classify(symbol: str, name: str, exchange: str, attributes: str = "",
@@ -81,7 +84,7 @@ def classify(symbol: str, name: str, exchange: str, attributes: str = "",
             if kind == "etf_fund" and why == "name: fund" and is_bdc_like:
                 continue  # files 10-K/10-Q like an operating company (e.g. a BDC)
             return kind, why
-    if "ptp_no_exception" in attributes or "ptp_with_exception" in attributes:
+    if ("ptp_no_exception" in attributes or "ptp_with_exception" in attributes) and not CORPORATION_RE.search(name):
         return "partnership", "Alpaca PTP attribute (publicly traded partnership)"
     if sec_info is not None and (sec_info.get("n_fund_forms") or 0) > 0 and \
             (sec_info.get("n_periodic_forms") or 0) == 0:
